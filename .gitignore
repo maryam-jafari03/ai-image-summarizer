@@ -9,3 +9,6 @@ env/
 db.sqlite3
 __pycache__/
 *.pyc
+
+# PyCharm / IDE settings
+.idea/
