@@ -1,11 +1,17 @@
-# Virtual Environment
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
 venv/
+.venv/
 env/
 
-# Key files
-.env
+# IDE
+.idea/
+.vscode/
 
-# Database and Python Cache
-db.sqlite3
-__pycache__/
-*.pyc
+# OS
+.DS_Store
+Thumbs.db
