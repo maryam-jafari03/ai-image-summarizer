@@ -2,10 +2,10 @@
 
 پروژه **ai-image-summarizer** یک وب سرویس (API) مبتنی بر **Django**، **Django REST Framework (DRF)** و **FastAPI / OpenRouter LLM** است که شامل دو بخش اصلی می‌باشد:
 
-<p dir="ltr">
+
 1. سیستم احراز هویت (<code>Authentication</code>): ثبت‌نام کاربران، ورود با توکن (Token Authentication) و خروج.<br>
 2. مدیریت عکس‌ها (<code>summarizer</code>): ایجاد، مشاهده و مدیریت اطلاعات عکس‌ها همراه با کنترل دسترسی (Permissions) و خلاصه‌سازی تصویر با LLM.
-</p>
+
 
 ---
 
