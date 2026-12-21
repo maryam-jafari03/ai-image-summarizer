@@ -12,4 +12,4 @@ class IsPhotoOwnerOrAdmin(BasePermission):
         if request.user.is_staff:  # admin
             return True
 
-        return obj.owner == request.user
+        return obj.owner_id == request.user.id
