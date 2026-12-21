@@ -52,8 +52,6 @@ async def summarize_image(
         base64_image = base64.b64encode(image_content).decode('utf-8')
         image_url = f"data:{image.content_type};base64,{base64_image}"
 
-        user = (await sync_to_async(User.objects.get_or_create)(username=user_info))[0]
-
         new_photo = await sync_to_async(Photo.objects.create)(
             format = image.content_type,
             size = image_size,
