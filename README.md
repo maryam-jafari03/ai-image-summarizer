@@ -100,6 +100,11 @@ python manage.py runserver
 ```
 ' اجرا خواهد شد. http://127.0.0.1:8000/ سرور در آدرس '
 
+### 7. اجرای سرویس خلاصه‌سازی (FastAPI)
+در یک ترمینال جداگانه (با فعال بودن venv):
+```bash
+uvicorn main:app --reload --port 8001
+
 ---
 
 ## 🔗 مسیرهای API (Endpoints)
