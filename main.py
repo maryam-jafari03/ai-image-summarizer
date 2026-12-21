@@ -1,10 +1,12 @@
 import os
 import base64
-from fastapi import FastAPI, UploadFile, File, Form
-from openai import OpenAI
+from fastapi import FastAPI, UploadFile, File, Form, Request
+from openai import AsyncOpenAI
 from dotenv import load_dotenv
+from rest_framework.authtoken.models import Token
 
 import django
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE","my_django_project.settings")
 django.setup()
 
@@ -16,16 +18,32 @@ load_dotenv()
 
 app = FastAPI()
 
-client = OpenAI(
+async def get_user_from_token(request):
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Token "):
+        return None
+    key = auth.replace("Token ", "").strip()
+    token = await sync_to_async(
+        Token.objects.select_related("user").filter(key=key).first
+    )()
+    return token.user if token else None
+
+client = AsyncOpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=os.getenv("OPENROUTER_API_KEY"),
 )
 
 @app.post("/make_summarize")
 async def summarize_image(
+    request: Request,
     user_info: str = Form(...),
     image: UploadFile = File(...)
 ):
+    user = await get_user_from_token(request)
+    if not user:
+        return {"status": "error", "message": "Unauthorized"}
+
+
     try:
         image_content = await image.read()
 
@@ -34,7 +52,7 @@ async def summarize_image(
         base64_image = base64.b64encode(image_content).decode('utf-8')
         image_url = f"data:{image.content_type};base64,{base64_image}"
 
-        user = (await sync_to_async(User.objects.get_or_create)(username="Mary"))[0]
+        user = (await sync_to_async(User.objects.get_or_create)(username=user_info))[0]
 
         new_photo = await sync_to_async(Photo.objects.create)(
             format = image.content_type,
@@ -45,7 +63,7 @@ async def summarize_image(
 
         prompt_text = f"User Information: {user_info}\n\nPlease summarize the content of this image."
 
-        response = client.chat.completions.create(
+        response = await client.chat.completions.create(
             model="google/gemma-4-26b-a4b-it:free",
             messages=[
                 {
