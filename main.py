@@ -11,7 +11,6 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE","my_django_project.settings")
 django.setup()
 
 from summarizer.models import Photo
-from django.contrib.auth.models import User
 from asgiref.sync import sync_to_async
 
 load_dotenv()
