@@ -1,6 +1,6 @@
 import os
 import base64
-from fastapi import FastAPI, UploadFile, File, Form, Request
+from fastapi import FastAPI, UploadFile, File, Form, Request, HTTPException
 from openai import AsyncOpenAI
 from dotenv import load_dotenv
 from rest_framework.authtoken.models import Token
@@ -17,7 +17,8 @@ load_dotenv()
 
 app = FastAPI()
 
-async def get_user_from_token(request):
+async def get_user_from_token(request:
+Request):
     auth = request.headers.get("Authorization", "")
     if not auth.startswith("Token "):
         return None
@@ -38,6 +39,10 @@ async def summarize_image(
     user_info: str = Form(...),
     image: UploadFile = File(...)
 ):
+    if not user_info or not user_info.strip():
+        raise HTTPException(status_code=400, detail="user_info is required.")
+    if not image.content_type.startswitch("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image.")
     user = await get_user_from_token(request)
     if not user:
         return {"status": "error", "message": "Unauthorized"}
