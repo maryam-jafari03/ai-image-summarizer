@@ -1,15 +1,16 @@
 import os
+import io
 import base64
 from fastapi import FastAPI, UploadFile, File, Form, Request, HTTPException
 from openai import AsyncOpenAI
 from dotenv import load_dotenv
-from rest_framework.authtoken.models import Token
-
 import django
+from PIL import Image
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE","my_django_project.settings")
 django.setup()
 
+from rest_framework.authtoken.models import Token
 from summarizer.models import Photo
 from asgiref.sync import sync_to_async
 
@@ -41,7 +42,7 @@ async def summarize_image(
 ):
     if not user_info or not user_info.strip():
         raise HTTPException(status_code=400, detail="user_info is required.")
-    if not image.content_type.startswitch("image/"):
+    if not image.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
     user = await get_user_from_token(request)
     if not user:
@@ -50,8 +51,14 @@ async def summarize_image(
 
     try:
         image_content = await image.read()
-
         image_size = len(image_content)
+
+        try:
+            pil_image = Image.open(io.BytesIO(image_content))
+            dimensions = pil_image.width * pil_image.height
+            pil_image.close()
+        except Exception:
+            dimensions = 0
 
         base64_image = base64.b64encode(image_content).decode('utf-8')
         image_url = f"data:{image.content_type};base64,{base64_image}"
