@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.db import models
 
 class Photo(models.Model):
-    format = models.TextField()
+    format = models.TextField(db_index=True)
     size = models.IntegerField()
     dimensions = models.IntegerField()
     owner = models.ForeignKey(

@@ -5,7 +5,7 @@ from summarizer.models import Photo
 from summarizer.serializers import PhotoSerializer
 
 class PhotoViewSet(ModelViewSet):
-    queryset = Photo.objects.all()
+    queryset = Photo.objects.select_related("owner").all()
     serializer_class = PhotoSerializer
     permission_classes = [IsAuthenticated, IsPhotoOwnerOrAdmin]
 
